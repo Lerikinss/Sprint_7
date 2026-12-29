@@ -1,3 +1,5 @@
+import allure
+
 from helpers.generators import generate_courier_data
 
 
@@ -9,6 +11,7 @@ from helpers.generators import generate_courier_data
 
 class TestLoginCourier:
 
+    @allure.title('Успешная авторизация курьера')
     def test_login_courier_success(self, api, created_courier):
         payload = created_courier['payload']
 
@@ -20,6 +23,7 @@ class TestLoginCourier:
         assert response.status_code == 200
         assert response.json()['id'] == created_courier['id']
 
+    @allure.title('Авторизация несуществующего курьера')
     def test_login_courier_nonexistent_user(self, api):
         payload = generate_courier_data()
 
@@ -31,6 +35,7 @@ class TestLoginCourier:
         assert response.status_code == 404
         assert response.json()['message'] == 'Учетная запись не найдена'
 
+    @allure.title('Авторизация курьера без поля login')
     def test_login_courier_without_login(self, api, created_courier):
         payload = created_courier['payload']
 
@@ -41,6 +46,7 @@ class TestLoginCourier:
         assert response.status_code == 400
         assert response.json()['message'] == 'Недостаточно данных для входа'
 
+    @allure.title('Авторизация курьера с неверным логином')
     def test_login_courier_wrong_login(self, api, created_courier):
         payload = created_courier['payload']
         wrong_login = generate_courier_data()
@@ -53,6 +59,7 @@ class TestLoginCourier:
         assert response.status_code == 404
         assert response.json()['message'] == 'Учетная запись не найдена'
 
+    @allure.title('Авторизация курьера с неверным паролем')
     def test_login_courier_wrong_password(self, api, created_courier):
         payload = created_courier['payload']
         wrong_password = generate_courier_data()

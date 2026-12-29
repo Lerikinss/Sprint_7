@@ -1,25 +1,23 @@
-from helpers.generators import generate_order_data
+import allure
 
 
 class TestGetOrderByTrack:
 
-    def test_get_order_by_track_success(self, api):
-        payload = generate_order_data()
-        create_response = api.create_order(payload)
-        assert create_response.status_code == 201
-        track = create_response.json()['track']
-
-        response = api.get_order_by_track(track)
+    @allure.title('Получение заказа по номеру')
+    def test_get_order_by_track_success(self, api, created_order):
+        response = api.get_order_by_track(created_order['track'])
 
         assert response.status_code == 200
-        assert response.json()['order']['track'] == track
+        assert response.json()['order']['track'] == created_order['track']
 
+    @allure.title('Получение заказа без номера')
     def test_get_order_by_track_without_track(self, api):
         response = api.get_order_by_track(None)
 
         assert response.status_code == 400
         assert response.json()['message'] == 'Недостаточно данных для поиска'
 
+    @allure.title('Получение заказа с несуществующим номером')
     def test_get_order_by_track_nonexistent(self, api):
         response = api.get_order_by_track(999999999)
 

@@ -1,3 +1,5 @@
+import allure
+
 from helpers.generators import generate_courier_data
 
 
@@ -9,26 +11,21 @@ from helpers.generators import generate_courier_data
 
 class TestCreateCourier:
 
-    def test_create_courier_success(self, api):
-        payload = generate_courier_data()
-
-        response = api.create_courier(payload)
+    @allure.title('Успешное создание курьера')
+    def test_create_courier_success(self, api, new_courier):
+        response = api.create_courier(new_courier)
 
         assert response.status_code == 201
         assert response.json() == {'ok': True}
 
-        login_response = api.login_courier({
-            'login': payload['login'],
-            'password': payload['password'],
-        })
-        api.delete_courier(login_response.json()['id'])
-
+    @allure.title('Создание курьера с уже существующим логином')
     def test_create_courier_duplicate_login(self, api, created_courier):
         response = api.create_courier(created_courier['payload'])
 
         assert response.status_code == 409
         assert response.json()['message'] == 'Этот логин уже используется. Попробуйте другой.'
 
+    @allure.title('Создание курьера без поля login')
     def test_create_courier_without_login(self, api):
         payload = generate_courier_data()
         payload.pop('login')
@@ -38,6 +35,7 @@ class TestCreateCourier:
         assert response.status_code == 400
         assert response.json()['message'] == 'Недостаточно данных для создания учетной записи'
 
+    @allure.title('Создание курьера без поля password')
     def test_create_courier_without_password(self, api):
         payload = generate_courier_data()
         payload.pop('password')
@@ -46,4 +44,3 @@ class TestCreateCourier:
 
         assert response.status_code == 400
         assert response.json()['message'] == 'Недостаточно данных для создания учетной записи'
-
